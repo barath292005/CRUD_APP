@@ -1,47 +1,43 @@
-import axios from "axios";
 
-function UserList({ users, fetchUsers, setEditUser }) {
+import axios from "axios";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+
+function UserList() {
+  const [users, setUsers] = useState([]);
+
+  useEffect(() => {
+    axios.get("http://localhost:5000/api/users")
+      .then(res => setUsers(res.data));
+  }, []);
+
   const deleteUser = async (id) => {
-    await axios.delete(`http://localhost:5000/users/delete/${id}`);
-    fetchUsers();
+    await axios.delete(`http://localhost:5000/api/users/${id}`);
+    window.location.reload();
   };
 
   return (
-    <table>
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Email</th>
-          <th>Age</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
+    <div>
+      <h2>User List</h2>
 
-      <tbody>
-        {users.map((u) => (
-          <tr key={u._id}>
-            <td>{u.name}</td>
-            <td>{u.email}</td>
-            <td>{u.age}</td>
-            <td>
-              <button
-                className="action-btn edit-btn"
-                onClick={() => setEditUser(u)}
-              >
-                Edit
-              </button>
+      {users.map(user => (
+        <div key={user._id}>
+          <p>
+            {user.name} | {user.email} | {user.age}
+          </p>
 
-              <button
-                className="action-btn delete-btn"
-                onClick={() => deleteUser(u._id)}
-              >
-                Delete
-              </button>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+          {/* EDIT PAGE BUTTON */}
+          <Link to={`/edit/${user._id}`}>
+            <button>Edit</button>
+          </Link>
+
+          {/* DELETE BUTTON */}
+          <button onClick={() => deleteUser(user._id)}>
+            Delete
+          </button>
+        </div>
+      ))}
+    </div>
   );
 }
 

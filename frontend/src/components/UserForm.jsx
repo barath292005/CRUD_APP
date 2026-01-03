@@ -1,65 +1,44 @@
-import { useEffect, useState } from "react";
-import axios from "axios";
+import { useState } from "react";
+import API from "../services/api";
 
-function UserForm({ fetchUsers, editUser, setEditUser }) {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [age, setAge] = useState("");
+function UserForm({ refreshUsers }) {
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+  });
 
-  useEffect(() => {
-    if (editUser) {
-      setName(editUser.name);
-      setEmail(editUser.email);
-      setAge(editUser.age);
-    }
-  }, [editUser]);
-
-  const handleSubmit = async (e) => {
+  const submitHandler = async (e) => {
     e.preventDefault();
 
-    if (editUser) {
-      await axios.put(
-        `http://localhost:5000/users/update/${editUser._id}`,
-        { name, email, age }
-      );
-      setEditUser(null);
-    } else {
-      await axios.post("http://localhost:5000/users/create", {
-        name,
-        email,
-        age,
-      });
-    }
+    if (!form.name || !form.email) return;
 
-    setName("");
-    setEmail("");
-    setAge("");
-    fetchUsers();
+    try {
+      await API.post("/", form);
+      setForm({ name: "", email: "" });
+      refreshUsers(); // 🔥 THIS WAS MISSING
+    } catch (err) {
+      console.error(err);
+      alert("Failed to add user");
+    }
   };
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form onSubmit={submitHandler}>
       <input
+        type="text"
         placeholder="Name"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
+        value={form.name}
+        onChange={(e) => setForm({ ...form, name: e.target.value })}
       />
 
       <input
+        type="email"
         placeholder="Email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
+        value={form.email}
+        onChange={(e) => setForm({ ...form, email: e.target.value })}
       />
 
-      <input
-        placeholder="Age"
-        value={age}
-        onChange={(e) => setAge(e.target.value)}
-      />
-
-      <button type="submit">
-        {editUser ? "Update" : "Add"}
-      </button>
+      <button type="submit">Add User</button>
     </form>
   );
 }
